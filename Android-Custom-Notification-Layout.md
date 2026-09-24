@@ -237,7 +237,7 @@ BackgroundGeolocation.getInstance(this).onNotificationAction(new TSNotificationA
 });
 ```
 
-(`TSConfig` is `com.transistorsoft.locationmanager.config.TSConfig`, `Editor` is `com.transistorsoft.locationmanager.config.edit.Editor`, `BackgroundGeolocation` is `com.transistorsoft.locationmanager.adapter.BackgroundGeolocation` and `TSNotificationActionCallback` is `com.transistorsoft.locationmanager.adapter.callback.TSNotificationActionCallback`.) Use `setStrings(map)` rather than `setString(key, value)`. `setString` replaces the whole map with that one entry.
+(`TSConfig` is `com.transistorsoft.locationmanager.config.TSConfig`, `Editor` is `com.transistorsoft.locationmanager.config.edit.Editor`, `BackgroundGeolocation` is `com.transistorsoft.locationmanager.adapter.BackgroundGeolocation` and `TSNotificationActionCallback` is `com.transistorsoft.locationmanager.adapter.callback.TSNotificationActionCallback`.) Use `setStrings(map)` rather than `setString(key, value)`. In SDK 4.6.0 and earlier, `setString` replaces the whole map with that one entry.
 
 ### Button clicks while your app is terminated
 
@@ -245,7 +245,7 @@ With `app.stopOnTerminate = false`, the SDK keeps tracking after your app is ter
 
 ## Troubleshooting
 
-Watch the SDK's log with `adb logcat -s TSLocationManager`:
+Set `logger.logLevel` to warning or higher, then watch the SDK's log with `adb logcat -s TSLocationManager`. These lines are warnings and errors, so at the default level, off, the SDK writes none of them:
 
 | Log line | Meaning |
 |---|---|
@@ -253,8 +253,10 @@ Watch the SDK's log with `adb logcat -s TSLocationManager`:
 | `Failed to find TextView resource: <id>` | A key in `app.notification.strings` matches no `android:id` in your app. |
 | `Failed to find Button resource in notification_layout for notification-action: <id>` | An entry in `app.notification.actions` matches no `android:id` in your app. |
 | `Failed to find ImageView id: notificationLargeIcon in notification layout` | You set `app.notification.largeIcon`, but your layout has no `notificationLargeIcon` element. |
+| `Failed to decode app.notification.largeIcon (vector/xml requires Drawable): <name>` | No drawable or mipmap resource matches `app.notification.largeIcon`, or it couldn't be loaded. |
+| `Failed to resolve app.notification.smallIcon: <name>` | No drawable or mipmap resource matches `app.notification.smallIcon`. The SDK uses your app icon instead. |
 
-The SDK finds your layout and its elements by name at runtime. If you enable resource shrinking (`isShrinkResources = true`), tell the shrinker to keep the layout, for example with `res/raw/keep.xml`:
+The SDK finds your layout and its elements by name at runtime. If you enable resource shrinking (`isShrinkResources = true`), tell the shrinker to keep the layout with a keep file of your own, for example `res/raw/notification_layout_keep.xml`. Don't name it `keep.xml`: the SDK ships its own `res/raw/keep.xml`, and a file with that name in your app replaces it, so the shrinker can then remove the SDK's own resources:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
